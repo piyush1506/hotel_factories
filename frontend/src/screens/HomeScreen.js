@@ -214,42 +214,56 @@ export default function HomeScreen() {
   const inDateInfo = useMemo(() => parseDisplayDate(checkInDate), [checkInDate]);
   const outDateInfo = useMemo(() => parseDisplayDate(checkOutDate), [checkOutDate]);
 
-  const [popularDestinations, setPopularDestinations] = useState([
-    { city: 'Goa', state: 'Goa', country: 'India', stays: '1,800+ stays', type: 'Popular Stays', icon: 'fa-umbrella-beach' },
-    { city: 'Udaipur', state: 'Rajasthan', country: 'India', stays: '1,200+ stays', type: 'Popular Stays', icon: 'fa-umbrella-beach' },
-    { city: 'Manali', state: 'Himachal Pradesh', country: 'India', stays: '950+ stays', type: 'Popular Stays', icon: 'fa-umbrella-beach' },
-    { city: 'Mumbai', state: 'Maharashtra', country: 'India', stays: '2,400+ stays', type: 'Popular Stays', icon: 'fa-umbrella-beach' },
-    { city: 'Jaipur', state: 'Rajasthan', country: 'India', stays: '1,100+ stays', type: 'Popular Stays', icon: 'fa-umbrella-beach' },
-    { city: 'Bengaluru', state: 'Karnataka', country: 'India', stays: '1,650+ stays', type: 'Popular Stays', icon: 'fa-umbrella-beach' },
-  ]);
-
-  useEffect(() => {
-    async function fetchPopularDestinations() {
-      try {
-        const data = await hotelAPI.getAll({ limit: 100 });
-        const hotels = data.hotels || [];
-        const cities = [...new Set(hotels.map(h => h.city).filter(Boolean))];
-        const cityCounts = cities.map(city => {
-          const hotelCount = hotels.filter(h => h.city === city).length;
-          const firstHotel = hotels.find(h => h.city === city);
-          return {
-            city,
-            state: firstHotel?.state || '',
-            country: firstHotel?.country || 'India',
-            stays: `${hotelCount}+ stays`,
-            type: 'Popular Stays',
-            icon: 'fa-umbrella-beach'
-          };
-        });
-        if (cityCounts.length > 0) {
-          setPopularDestinations(cityCounts);
+  const popularDestinations = useMemo(() => {
+    if (Array.isArray(hotels) && hotels.length > 0) {
+      const cityMap = new Map();
+      for (const hotel of hotels) {
+        if (!hotel?.city) continue;
+        const existing = cityMap.get(hotel.city);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          cityMap.set(hotel.city, {
+            city: hotel.city,
+            state: hotel.state || '',
+            country: hotel.country || 'India',
+            count: 1,
+          });
         }
-      } catch (err) {
-        console.error('Failed to fetch popular destinations:', err);
       }
+
+      return Array.from(cityMap.values())
+        .sort((a, b) => b.count - a.count)
+        .map(({ city, state, country, count }) => ({
+          city,
+          state,
+          country,
+          stays: `${count} ${count === 1 ? 'stay' : 'stays'}`,
+          type: 'Popular Stays',
+          icon: 'fa-umbrella-beach',
+        }));
     }
-    fetchPopularDestinations();
-  }, []);
+
+    if (Array.isArray(cities) && cities.length > 0) {
+      return cities
+        .map((c) => {
+          const cityName = typeof c === 'string' ? c : c?.city || c?.name;
+          if (!cityName) return null;
+          const count = typeof c === 'object' ? Number(c.count || c.hotelsCount || 0) : 0;
+          return {
+            city: cityName,
+            state: typeof c === 'object' ? c.state || '' : '',
+            country: typeof c === 'object' ? c.country || 'India' : 'India',
+            stays: count > 0 ? `${count} ${count === 1 ? 'stay' : 'stays'}` : 'Available stays',
+            type: 'Popular Stays',
+            icon: 'fa-umbrella-beach',
+          };
+        })
+        .filter(Boolean);
+    }
+
+    return [];
+  }, [hotels, cities]);
 
   const cleanDestinationQuery = (destinationSearchInput || '').trim().toLowerCase();
 

@@ -85,7 +85,13 @@ export default function VoucherSheet() {
 
   const normalizedStatus = String(b.status || 'CONFIRMED').toUpperCase();
   const isConfirmed = normalizedStatus === 'CONFIRMED';
-  const isPaid = !b.paymentStatus || String(b.paymentStatus).toUpperCase() === 'PAID';
+  const isPayAtHotel = Boolean(
+    String(b.paymentMethod || '').toUpperCase().includes('HOTEL') ||
+    String(b.paymentMethod || '').toUpperCase().includes('DESK') ||
+    String(b.paymentMode || '').toLowerCase() === 'hotel'
+  );
+  const isCheckedInOrCompleted = normalizedStatus === 'CHECKED_IN' || normalizedStatus === 'COMPLETED';
+  const isPaid = !isPayAtHotel && String(b.paymentStatus || '').toUpperCase() === 'PAID';
   const statusLabel = isConfirmed
     ? 'Confirmed'
     : normalizedStatus
@@ -130,9 +136,9 @@ export default function VoucherSheet() {
       `Guest: ${b.guestName || '—'}`,
       `Check-in: ${checkInLabel}`,
       `Check-out: ${checkOutLabel}`,
-      `Total paid: ${formatPrice(amountPaid)}`,
+      `${isPaid ? 'Total paid' : 'Payable at check-in'}: ${formatPrice(amountPaid)}`,
       '',
-      'Present the digital pass at reception for express check-in.',
+      isPaid ? 'Present the digital pass at reception for express check-in.' : 'Present the digital pass and pay at reception for check-in.',
     ].join('\n');
 
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
@@ -432,8 +438,16 @@ export default function VoucherSheet() {
 
                 <div className="mt-3 flex items-end justify-between gap-4 border-t border-slate-100 pt-3">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{isPaid ? 'Total paid' : 'Total amount'}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">Inclusive of all taxes and fees</p>
+                    <p className="text-sm font-bold text-slate-900">
+                      {isPayAtHotel
+                        ? (isCheckedInOrCompleted ? 'Paid at hotel' : 'Payable at check-in')
+                        : (isPaid ? 'Total paid online' : 'Payment pending')}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      {isPayAtHotel
+                        ? (isCheckedInOrCompleted ? 'Settled at hotel reception' : 'To be collected by hotel at check-in')
+                        : (isPaid ? 'Inclusive of all taxes and fees' : 'Awaiting payment confirmation')}
+                    </p>
                   </div>
                   <p className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                     {formatPrice(amountPaid)}
@@ -441,7 +455,13 @@ export default function VoucherSheet() {
                 </div>
 
                 <p className="mt-2 text-[11px] text-slate-500">
-                  {isPaid ? `Paid via ${paymentMethodLabel}` : `Payment method: ${paymentMethodLabel}`}
+                  {isPayAtHotel
+                    ? (isCheckedInOrCompleted
+                        ? 'Payment method: Paid at Hotel Desk'
+                        : 'Payment method: Pay at Hotel (Pay cash/UPI at reception)')
+                    : (isPaid
+                        ? `Paid online via ${paymentMethodLabel}`
+                        : `Payment method: ${paymentMethodLabel} (Pending)`)}
                 </p>
               </div>
             </section>

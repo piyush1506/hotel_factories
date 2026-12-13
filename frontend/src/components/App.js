@@ -17,6 +17,7 @@ import SearchScreen from '../screens/SearchScreen';
 import BookingsScreen from '../screens/BookingsScreen';
 import SavedScreen from '../screens/SavedScreen';
 import AdminScreen from '../screens/AdminScreen';
+import HotelierScreen from '../screens/HotelierScreen';
 import CheckoutScreen from '../screens/CheckoutScreen';
 import DestinationsScreen from '../screens/DestinationsScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -47,7 +48,7 @@ export default function App() {
   return (
     <div className="hf-web-app-root min-h-screen flex flex-col bg-white text-slate-900 font-sans antialiased selection:bg-brand selection:text-white">
       {/* Top Luxury Desktop & Tablet Navigation */}
-      {currentScreen !== 'admin' && <DesktopNavbar />}
+      {currentScreen !== 'admin' && currentScreen !== 'hotelier' && <DesktopNavbar />}
 
       {/* Main Viewport Content */}
       <main className="hf-main-content flex-1 w-full" id="appViewport">
@@ -60,13 +61,14 @@ export default function App() {
         {currentScreen === 'saved' && <SavedScreen />}
         {currentScreen === 'profile' && <ProfileScreen />}
         {currentScreen === 'admin' && <AdminScreen />}
+        {currentScreen === 'hotelier' && <HotelierScreen />}
       </main>
 
       {/* Full Luxury Footer (Visible on Desktop / Web View) */}
-      {currentScreen !== 'admin' && <DesktopFooter />}
+      {currentScreen !== 'admin' && currentScreen !== 'hotelier' && <DesktopFooter />}
 
       {/* Floating Island Mobile Bottom Navigation (Reduced Width & Height) */}
-      {currentScreen !== 'admin' && <BottomNav />}
+      {currentScreen !== 'admin' && currentScreen !== 'hotelier' && <BottomNav />}
 
 
 

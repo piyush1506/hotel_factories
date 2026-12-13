@@ -15,6 +15,31 @@ export default function VerifyModal() {
   const isSigned = Boolean(data.isCryptographicallySigned);
   const isTampered = data.signatureStatus === 'TAMPERED_OR_INVALID';
   const isUnsigned = data.signatureStatus === 'UNSIGNED_LOOKUP';
+  const isPayAtHotel = Boolean(
+    String(data.paymentMethod || '').toUpperCase().includes('HOTEL') ||
+    String(data.paymentMethod || '').toUpperCase().includes('DESK') ||
+    String(data.paymentMode || '').toLowerCase() === 'hotel'
+  );
+  const isCheckedInOrCompleted = String(data.status || '').toUpperCase() === 'CHECKED_IN' || String(data.status || '').toUpperCase() === 'COMPLETED';
+  const isPaid = !isPayAtHotel && String(data.paymentStatus || '').toUpperCase() === 'PAID';
+
+  // Safely format guest count whether it's an object { adults, children, ... } or a number/string
+  const getGuestCountLabel = () => {
+    const gc = data.guestCount;
+    if (!gc) return '2 Guests';
+    if (typeof gc === 'number') return `${gc} ${gc === 1 ? 'Guest' : 'Guests'}`;
+    if (typeof gc === 'object') {
+      const adults = Number(gc.adults) || ((Number(gc.adultsMale) || 0) + (Number(gc.adultsFemale) || 0)) || 0;
+      const children = Number(gc.children) || 0;
+      const total = adults + children;
+      if (total === 0) return '2 Guests';
+      const parts = [];
+      if (adults > 0) parts.push(`${adults} ${adults === 1 ? 'Adult' : 'Adults'}`);
+      if (children > 0) parts.push(`${children} ${children === 1 ? 'Child' : 'Children'}`);
+      return `${total} ${total === 1 ? 'Guest' : 'Guests'} (${parts.join(', ')})`;
+    }
+    return `${gc} Guests`;
+  };
 
   const handleFrontDeskCheckIn = async () => {
     if (isTampered) {
@@ -59,74 +84,56 @@ export default function VerifyModal() {
           <i className="fa-solid fa-xmark text-xs"></i>
         </button>
 
-        {/* Verification Status Banner based on Cryptographic Signature */}
+        {/* Verification Status Banner */}
         {isTampered ? (
           <div className="flex items-center gap-3 mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 shadow-xs">
             <div className="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
-              <i className="fa-solid fa-shield-xmark"></i>
+              <i className="fa-solid fa-circle-xmark"></i>
             </div>
             <div>
               <div className="text-[10px] font-black tracking-wider uppercase text-rose-700">
-                VERIFICATION REJECTED: FORGED OR TAMPERED
+                VERIFICATION FAILED
               </div>
               <h3 className="text-sm font-black text-rose-950 leading-snug">
-                Pass Failed Cryptographic Authentication
+                Invalid Booking Pass
               </h3>
               <p className="text-[10px] text-rose-700 mt-0.5 leading-tight">
-                The QR payload failed cryptographic authentication. It was either forged or altered without the server secret key. Check-in is blocked.
+                This pass could not be verified by the system. Please verify the booking code or check the confirmation email at reception.
               </p>
             </div>
           </div>
-        ) : data.isSecretDecrypted ? (
+        ) : isSigned || data.isSecretDecrypted ? (
           <div className="flex items-center gap-3 mb-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 shadow-xs">
             <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
-              <i className="fa-solid fa-key"></i>
+              <i className="fa-solid fa-circle-check"></i>
             </div>
             <div>
               <div className="flex items-center gap-1.5 text-[10px] font-black tracking-wider uppercase text-emerald-800">
-                <i className="fa-solid fa-lock"></i>
-                UNLOCKED VIA SERVER SECRET KEY
+                <i className="fa-solid fa-shield-check"></i>
+                VERIFIED RESERVATION
               </div>
               <h3 className="text-sm font-black text-emerald-950 leading-snug">
-                AES-256-GCM Authenticated Pass
+                Official Digital Pass Confirmed
               </h3>
               <p className="text-[10px] text-emerald-700 mt-0.5 leading-tight">
-                {data.securityStamp || 'Encrypted QR payload decrypted and validated against Hotel Factories master key.'}
-              </p>
-            </div>
-          </div>
-        ) : isSigned ? (
-          <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
-              <i className="fa-solid fa-shield-check"></i>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-[10px] font-black tracking-wider uppercase text-emerald-700">
-                <i className="fa-solid fa-lock"></i>
-                CRYPTOGRAPHICALLY SIGNED PASS
-              </div>
-              <h3 className="text-sm font-black text-emerald-950 leading-snug">
-                Authentic Hotel Factories Reservation
-              </h3>
-              <p className="text-[10px] text-emerald-700 mt-0.5">
-                Verified with server HMAC-SHA256 signature ({data.passSignature}). Cannot be forged or tampered with.
+                This reservation is officially verified and ready for express check-in.
               </p>
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
+          <div className="flex items-center gap-3 mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-xs">
             <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
-              <i className="fa-solid fa-shield-halved"></i>
+              <i className="fa-solid fa-circle-info"></i>
             </div>
             <div>
               <div className="text-[10px] font-black tracking-wider uppercase text-amber-700">
-                MANUAL UNVERIFIED QR CODE
+                MANUAL CODE LOOKUP
               </div>
               <h3 className="text-sm font-black text-amber-950 leading-snug">
-                Unsigned QR Payload Scanned
+                Reservation Verified
               </h3>
-              <p className="text-[10px] text-amber-700 mt-0.5">
-                This QR was created without a server digital signature. Reception must verify original Govt Photo ID manually.
+              <p className="text-[10px] text-amber-700 mt-0.5 leading-tight">
+                Manual reference code verified. Please check original government photo ID at the front desk.
               </p>
             </div>
           </div>
@@ -146,8 +153,18 @@ export default function VerifyModal() {
                 {data.roomName}
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-black uppercase">
-              PAID IN FULL
+            <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase border ${
+              isPayAtHotel
+                ? (isCheckedInOrCompleted
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    : 'bg-amber-500/20 text-amber-300 border-amber-500/40')
+                : isPaid
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                  : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+            }`}>
+              {isPayAtHotel
+                ? (isCheckedInOrCompleted ? 'PAID AT HOTEL DESK' : 'PAYABLE AT HOTEL (COLLECT AT DESK)')
+                : (isPaid ? 'PAID ONLINE' : 'PAYMENT PENDING')}
             </span>
           </div>
 
@@ -164,7 +181,7 @@ export default function VerifyModal() {
             <strong className="text-slate-900 font-extrabold truncate block mt-0.5">
               {data.guestName}
             </strong>
-            <span className="text-[10px] text-slate-500 block truncate">{data.guestCount || 2} Guests</span>
+            <span className="text-[10px] text-slate-500 block truncate">{getGuestCountLabel()}</span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -176,20 +193,15 @@ export default function VerifyModal() {
           </div>
         </div>
 
-        {/* Cryptographic Hash Details */}
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[9px] text-slate-500 mb-4 space-y-1">
-          <div className="flex justify-between">
-            <span className="font-sans font-bold text-slate-700">Cryptographic Seal:</span>
-            <span className="font-bold text-slate-900">{isSigned ? 'AUTHENTIC_SIGNED' : data.signatureStatus}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="font-sans font-bold text-slate-700">HMAC-SHA256 Token:</span>
-            <span className="text-slate-700 truncate max-w-[200px]">{data.passSignature || 'None'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="font-sans font-bold text-slate-700">Verified Timestamp:</span>
-            <span>{new Date(data.verifiedAt || Date.now()).toLocaleTimeString()}</span>
-          </div>
+        {/* Verification Timestamp */}
+        <div className="flex items-center justify-between text-[11px] text-slate-500 py-1 px-1 mb-4">
+          <span className="flex items-center gap-1.5 font-medium">
+            <i className="fa-regular fa-clock text-slate-400"></i>
+            <span>Scan Time</span>
+          </span>
+          <span className="font-semibold text-slate-700">
+            {new Date(data.verifiedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </span>
         </div>
 
         {/* Reception Action Buttons */}
@@ -206,7 +218,7 @@ export default function VerifyModal() {
               className="w-full py-3 px-4 rounded-xl bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-not-allowed opacity-90 shadow-sm"
             >
               <i className="fa-solid fa-ban"></i>
-              <span>Check-In Blocked: Tampered Signature</span>
+              <span>Check-In Blocked: Invalid Pass</span>
             </button>
           ) : (
             <button
@@ -216,7 +228,7 @@ export default function VerifyModal() {
               className="w-full py-3 px-4 rounded-xl bg-black hover:bg-zinc-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm"
             >
               <i className="fa-solid fa-key text-amber-300"></i>
-              <span>{checkingIn ? 'Verifying...' : 'Front Desk: Complete Express Check-In'}</span>
+              <span>{checkingIn ? 'Confirming...' : 'Front Desk: Complete Express Check-In'}</span>
             </button>
           )}
 

@@ -284,12 +284,13 @@ export default function AdminProperties({
           subtitle={`${filteredHotels.length} of ${hotels.length} properties`}
           icon="fa-building"
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              <SearchField value={search} onChange={setSearch} placeholder="Search property, city or owner" className="w-full sm:w-64" />
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+              <SearchField value={search} onChange={setSearch} placeholder="Search property, city or owner" className="w-full min-w-0 sm:w-64" />
               <FilterSelect
                 value={verifyFilter}
                 onChange={setVerifyFilter}
                 ariaLabel="Filter by verification"
+                className="min-w-0 max-w-full flex-1 sm:flex-initial"
                 options={[
                   { value: 'all', label: 'All statuses' },
                   { value: 'verified', label: 'Verified' },
@@ -302,12 +303,14 @@ export default function AdminProperties({
                 value={cityFilter}
                 onChange={setCityFilter}
                 ariaLabel="Filter by city"
+                className="min-w-0 max-w-full flex-1 sm:flex-initial"
                 options={[{ value: 'all', label: 'All cities' }, ...cities.map((city) => ({ value: city, label: city }))]}
               />
               <FilterSelect
                 value={sortBy}
                 onChange={setSortBy}
                 ariaLabel="Sort properties"
+                className="min-w-0 max-w-full flex-1 sm:flex-initial"
                 options={[
                   { value: 'recommended', label: 'Recommended' },
                   { value: 'revenue', label: 'Highest revenue' },

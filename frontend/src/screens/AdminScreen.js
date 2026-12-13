@@ -520,20 +520,29 @@ export default function AdminScreen() {
   }
 
   if (!isAdmin) {
+    const isHotelOwner = user.role === 'hotel_owner';
     return (
       <AdminGate
-        icon="fa-lock"
-        eyebrow="Access denied"
-        title="Administrator access only"
-        description={`Your current account (${user.role === 'hotel_owner' ? 'Hotel Partner' : 'Traveller'}) does not have platform administrator privileges. Switch to the demo administrator to continue.`}
-        primary={{ label: demoBusy ? 'Switching…' : 'Switch to admin account', icon: 'fa-arrows-rotate', onClick: () => signInAsAdmin('Switched to Platform Administrator'), busy: demoBusy }}
+        icon={isHotelOwner ? 'fa-hotel' : 'fa-lock'}
+        eyebrow={isHotelOwner ? 'Hotel Partner' : 'Access denied'}
+        title={isHotelOwner ? 'Use the Hotelier Partner Portal' : 'Administrator access only'}
+        description={
+          isHotelOwner
+            ? 'Your Hotel Partner account has its own dedicated Hotelier Portal for front-desk check-ins, room inventory, QR scanning, and payouts.'
+            : 'Your current account (Traveller) does not have platform administrator privileges. Switch to the demo administrator to continue.'
+        }
+        primary={
+          isHotelOwner
+            ? { label: 'Open Hotelier Portal', icon: 'fa-hotel', onClick: () => switchNav('hotelier') }
+            : { label: demoBusy ? 'Switching…' : 'Switch to admin account', icon: 'fa-arrows-rotate', onClick: () => signInAsAdmin('Switched to Platform Administrator'), busy: demoBusy }
+        }
         secondary={{ label: 'Return to hotel website', onClick: () => switchNav('home') }}
       />
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa]">
+    <div className="min-h-screen overflow-x-hidden bg-[#f7f8fa]">
       <AdminSidebar
         activeTab={activeTab}
         onSelect={navigateAdmin}
@@ -546,7 +555,7 @@ export default function AdminScreen() {
         onSearch={() => setCommandOpen(true)}
       />
 
-      <div className="min-h-screen lg:pl-[262px]">
+      <div className="min-h-screen min-w-0 lg:pl-[262px]">
         <AdminTopbar
           title={pageMeta.title}
           description={pageMeta.description}
@@ -562,7 +571,7 @@ export default function AdminScreen() {
           onOpenScanner={() => setScannerOpen(true)}
         />
 
-        <main className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full min-w-0 max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
           {error && (
             <div className="mb-5 flex flex-col gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 sm:flex-row sm:items-center sm:justify-between">
               <span className="flex items-start gap-2">

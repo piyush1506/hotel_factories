@@ -241,12 +241,12 @@ export default function AdminRefunds({ bookings = [], onProcessRefund, onNavigat
           subtitle={`${filtered.length} of ${refundBookings.length} records`}
           icon="fa-rotate-left"
           action={
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
               <SearchField
                 value={search}
                 onChange={setSearch}
                 placeholder="Search guest, code, hotel…"
-                className="w-full sm:w-64"
+                className="w-full min-w-0 sm:w-64"
               />
             </div>
           }

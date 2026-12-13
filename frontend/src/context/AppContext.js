@@ -163,10 +163,14 @@ export const AppProvider = ({ children, initialScreen = 'home' }) => {
       }
       if (window.location.pathname === '/admin') {
         setCurrentScreen('admin');
+      } else if (window.location.pathname === '/hotelier') {
+        setCurrentScreen('hotelier');
       }
       const handlePopState = () => {
         if (window.location.pathname === '/admin') {
           setCurrentScreen('admin');
+        } else if (window.location.pathname === '/hotelier') {
+          setCurrentScreen('hotelier');
         } else {
           setCurrentScreen('home');
         }
@@ -332,7 +336,7 @@ export const AppProvider = ({ children, initialScreen = 'home' }) => {
     setCurrentScreen(screen);
     scrollTop();
     if (typeof window !== 'undefined') {
-      const targetPath = screen === 'admin' ? '/admin' : '/';
+      const targetPath = screen === 'admin' ? '/admin' : screen === 'hotelier' ? '/hotelier' : '/';
       if (window.location.pathname !== targetPath) {
         window.history.pushState({ screen }, '', targetPath);
       }
@@ -460,8 +464,8 @@ export const AppProvider = ({ children, initialScreen = 'home' }) => {
         isSecretDecrypted: true,
         signatureStatus: sig ? (local.passSignature === sig ? 'AUTHENTIC_SIGNED' : 'TAMPERED_OR_INVALID') : 'UNSIGNED_LOOKUP',
         securityStamp: sig && local.passSignature === sig 
-          ? `HMAC-SHA256 Certified Authenticity (${sig})` 
-          : 'MANUAL LOOKUP (No Signature)',
+          ? 'Official Digital Pass Verified' 
+          : 'Manual Reservation Lookup',
         bookingCode: local.bookingCode || local.id,
         hotelName: local.hotelName,
         roomName: local.roomName,
@@ -471,7 +475,11 @@ export const AppProvider = ({ children, initialScreen = 'home' }) => {
         checkOutDate: local.checkOutDate || local.checkOut,
         nights: local.nights || 1,
         status: local.status || 'CONFIRMED',
-        paymentStatus: local.paymentStatus || 'PAID',
+        paymentMode: local.paymentMode || (String(local.paymentMethod || '').toLowerCase().includes('hotel') ? 'hotel' : 'online'),
+        paymentMethod: local.paymentMethod || (local.paymentMode === 'hotel' ? 'PAY_AT_HOTEL' : 'ONLINE'),
+        paymentStatus: (String(local.paymentMethod || local.paymentMode || '').toLowerCase().includes('hotel') && local.status !== 'CHECKED_IN' && local.status !== 'COMPLETED')
+          ? 'PENDING'
+          : (local.paymentStatus || 'PAID'),
         totalAmount: local.totalAmount || 5154
       };
       setVerifiedPassData(pass);
@@ -547,13 +555,19 @@ export const AppProvider = ({ children, initialScreen = 'home' }) => {
       if (!confirmed?.id) {
         throw new Error('Could not confirm reservation. Please try again.');
       }
+      const payAtHotelBooking = {
+        ...confirmed,
+        paymentMode: 'hotel',
+        paymentMethod: confirmed.paymentMethod || 'PAY_AT_HOTEL',
+        paymentStatus: (confirmed.status === 'CHECKED_IN' || confirmed.status === 'COMPLETED') ? 'PAID' : 'PENDING'
+      };
       setIsBookingSheetOpen(false);
-      setBookings((prev) => [confirmed, ...prev.filter((b) => b.id !== confirmed.id)]);
+      setBookings((prev) => [payAtHotelBooking, ...prev.filter((b) => b.id !== payAtHotelBooking.id)]);
       setCurrentScreen('bookings');
-      openVoucherSheet(confirmed);
-      showToast(`Booking ${confirmed.bookingCode || confirmed.id} confirmed! Pay at property check-in.`);
+      openVoucherSheet(payAtHotelBooking);
+      showToast(`Booking ${payAtHotelBooking.bookingCode || payAtHotelBooking.id} confirmed! Pay at property check-in.`);
       fetchHotels();
-      return confirmed;
+      return payAtHotelBooking;
     }
 
     // Default: Razorpay Online Payment (UPI, Cards, NetBanking)

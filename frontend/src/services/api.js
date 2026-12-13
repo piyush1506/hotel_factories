@@ -3,7 +3,12 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 async function request(endpoint, options = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('hf_token') : null;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  let timedOut = false;
+  const timeoutMs = options.timeoutMs ?? 45000;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new Error('Request timeout'));
+  }, timeoutMs);
   
   const headers = {
     'Content-Type': 'application/json',
@@ -19,8 +24,10 @@ async function request(endpoint, options = {}) {
       signal: options.signal || controller.signal,
     });
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('The server took too long to respond. Please try again.');
-    throw new Error('Cannot reach the Hotel Factories server. Is the backend running on port 5050?');
+    if (timedOut || error?.name === 'AbortError' || error?.name === 'TimeoutError') {
+      throw new Error('The server took too long to respond. Please try again.');
+    }
+    throw new Error('Cannot reach the Hotel Factories server. Please check your connection.');
   } finally {
     clearTimeout(timeout);
   }

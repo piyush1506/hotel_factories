@@ -167,7 +167,7 @@ export default function DynamicQRCode({
           <div className="w-full min-w-0 text-center">
             <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-700">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>AES-256 Encrypted Pass</span>
+              <span>Official Digital Pass</span>
             </div>
 
             <div className="text-sm font-black text-slate-900 truncate mt-1">
@@ -179,8 +179,8 @@ export default function DynamicQRCode({
             </div>
 
             <div className="text-[10px] text-[#003b95] font-bold inline-flex items-center gap-1 mt-1.5">
-              <i className="fa-solid fa-lock text-[9px] text-emerald-600"></i>
-              <span>Locked via Secret Key · Tap to Enlarge</span>
+              <i className="fa-solid fa-qrcode text-[9px] text-emerald-600"></i>
+              <span>Tap to enlarge for check-in</span>
             </div>
           </div>
         )}
@@ -207,8 +207,8 @@ export default function DynamicQRCode({
 
             {/* Top Pill */}
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-wider mb-2">
-              <i className="fa-solid fa-key text-[9px]"></i>
-              Encrypted QR · Decryptable Only by Backend
+              <i className="fa-solid fa-shield-check text-[9px]"></i>
+              Official Digital Check-in Pass
             </div>
 
             <h3 className="text-sm font-black text-slate-900">
@@ -236,18 +236,14 @@ export default function DynamicQRCode({
               Fill the front-desk scanner frame with this QR for instant check-in.
             </p>
 
-            {/* Security Explanation Box */}
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left text-[10px] space-y-1 mb-3">
-              <div className="flex items-center justify-between font-mono">
-                <span className="font-sans font-bold text-slate-700">QR Encryption:</span>
-                <span className="font-bold text-emerald-700">AES-256-GCM Locked</span>
+            {/* Front Desk Check-in Instructions */}
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-left text-[11px] space-y-1 mb-3">
+              <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                <i className="fa-solid fa-circle-check text-emerald-600 text-xs"></i>
+                <span>Express Front Desk Check-in</span>
               </div>
-              <div className="flex items-center justify-between font-mono text-[9px] text-slate-500">
-                <span>Unlock Key:</span>
-                <span className="font-bold text-slate-800">Backend Secret Master Key</span>
-              </div>
-              <p className="text-[9px] text-slate-500 pt-1 border-t border-slate-200 leading-tight">
-                Ordinary QR scanners cannot read or decode this booking. The payload is encrypted with the server secret key and can only be unlocked by the Hotel Factories backend.
+              <p className="text-[10px] text-slate-600 leading-relaxed">
+                Present this digital pass at the hotel reception along with a valid government photo ID for instant check-in.
               </p>
             </div>
 
@@ -268,38 +264,22 @@ export default function DynamicQRCode({
                 className="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center gap-1.5 cursor-pointer transition-colors text-[11px]"
               >
                 <i className={`fa-solid ${copiedLink ? 'fa-check text-emerald-600' : 'fa-link'} text-xs`}></i>
-                <span>{copiedLink ? 'Copied' : 'Copy Locked Link'}</span>
+                <span>{copiedLink ? 'Copied' : 'Copy Pass Link'}</span>
               </button>
             </div>
 
-            {/* Interactive Verification Proof Buttons */}
-            <div className="grid grid-cols-2 gap-2 text-[10px] font-bold">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  verifyBookingCode(vaultToken || bookingCode, passSignature);
-                }}
-                className="py-2 px-2 rounded-xl bg-black hover:bg-zinc-800 text-white flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
-                title="Unlock and decrypt using Backend Secret Key"
-              >
-                <i className="fa-solid fa-key text-amber-300"></i>
-                <span>Unlock via Secret</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  verifyBookingCode('HF1.TAMPERED_IV_KEY.FORGED_CIPHERTEXT.INVALID_TAG');
-                }}
-                className="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                title="Simulate what happens if someone generates a fake/tampered QR code"
-              >
-                <i className="fa-solid fa-shield-xmark text-rose-600"></i>
-                <span>Test Forged QR</span>
-              </button>
-            </div>
+            {/* Verify Pass Action */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                verifyBookingCode(vaultToken || bookingCode, passSignature);
+              }}
+              className="w-full py-2.5 px-3 rounded-xl bg-black hover:bg-zinc-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
+            >
+              <i className="fa-solid fa-qrcode text-amber-300"></i>
+              <span>Preview Reception Check-In</span>
+            </button>
 
           </div>
         </div>

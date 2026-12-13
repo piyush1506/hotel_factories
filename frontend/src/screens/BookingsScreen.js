@@ -159,6 +159,12 @@ export default function BookingsScreen() {
               const normalizedStatus = String(b.status || 'Confirmed').toLowerCase();
               const isConfirmed = normalizedStatus === 'confirmed' || normalizedStatus === 'paid';
               const isCancelled = normalizedStatus === 'cancelled';
+              const isCheckedInOrCompleted = normalizedStatus === 'checked_in' || normalizedStatus === 'completed';
+              const isPayAtHotel = Boolean(
+                b.paymentMode === 'hotel' ||
+                String(b.paymentMethod || '').toUpperCase().includes('HOTEL') ||
+                String(b.paymentMethod || '').toUpperCase().includes('DESK')
+              );
 
               return (
                 <article
@@ -326,17 +332,31 @@ export default function BookingsScreen() {
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         {isCancelled 
                           ? 'BOOKING TOTAL' 
-                          : b.paymentMode === 'hotel' || b.paymentStatus === 'PENDING' 
-                            ? 'PAYABLE AT HOTEL' 
-                            : 'TOTAL PAID ONLINE'}
+                          : isPayAtHotel
+                            ? (isCheckedInOrCompleted ? 'PAID AT HOTEL' : 'PAYABLE AT HOTEL')
+                            : (b.paymentStatus === 'PAID' ? 'TOTAL PAID ONLINE' : 'PAYMENT PENDING')}
                       </span>
                       <div className="text-base sm:text-lg font-black text-slate-900">
                         {formatPrice(b.totalAmount || b.pricing?.finalAmount || 0)}
                       </div>
-                      {b.paymentMode === 'hotel' && !isCancelled && (
-                        <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 px-1.5 py-0.2 rounded inline-block mt-0.5">
-                          Pay on Arrival
-                        </span>
+                      {!isCancelled && (
+                        isPayAtHotel ? (
+                          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded inline-block mt-0.5 border ${
+                            isCheckedInOrCompleted
+                              ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                              : 'text-amber-700 bg-amber-50 border-amber-200/70'
+                          }`}>
+                            <i className={`fa-solid ${isCheckedInOrCompleted ? 'fa-check' : 'fa-hotel'} text-[8px] mr-1`} />
+                            {isCheckedInOrCompleted ? 'Paid at Desk' : 'Pay on Arrival'}
+                          </span>
+                        ) : (
+                          b.paymentStatus === 'PAID' && (
+                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded inline-block mt-0.5">
+                              <i className="fa-solid fa-check text-[8px] mr-1" />
+                              Paid Online
+                            </span>
+                          )
+                        )
                       )}
                     </div>
 

@@ -16,7 +16,7 @@ export function Badge({ tone = 'slate', children, dot = false, className = '' })
 
 export function Panel({ children, className = '', as: Tag = 'section' }) {
   return (
-    <Tag className={`rounded-lg border border-slate-200 bg-white shadow-[0_1px_2px_0_rgba(15,23,42,0.03)] ${className}`}>
+    <Tag className={`min-w-0 rounded-lg border border-slate-200 bg-white shadow-[0_1px_2px_0_rgba(15,23,42,0.03)] ${className}`}>
       {children}
     </Tag>
   );
@@ -24,7 +24,7 @@ export function Panel({ children, className = '', as: Tag = 'section' }) {
 
 export function PanelHeader({ title, subtitle, action, icon, className = '' }) {
   return (
-    <div className={`flex flex-wrap items-start justify-between gap-3 px-5 py-4 sm:px-6 ${className}`}>
+    <div className={`flex flex-wrap items-start justify-between gap-3 px-4 py-4 sm:px-6 ${className}`}>
       <div className="flex min-w-0 items-start gap-3">
         {icon && (
           <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-50 text-sm text-slate-400 ring-1 ring-inset ring-slate-200">
@@ -36,7 +36,7 @@ export function PanelHeader({ title, subtitle, action, icon, className = '' }) {
           {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
         </div>
       </div>
-      {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
+      {action && <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">{action}</div>}
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function FilterSelect({ value, onChange, options, ariaLabel, className = 
       value={value}
       onChange={(event) => onChange(event.target.value)}
       aria-label={ariaLabel}
-      className={`h-9 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${className}`}
+      className={`h-9 min-w-0 max-w-full rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 ${className}`}
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>
@@ -186,12 +186,13 @@ export function LoadingState({ label = 'Loading data…', className = '' }) {
 
 export function Avatar({ name, size = 'md', src, className = '' }) {
   const sizes = { xs: 'h-7 w-7 text-xs', sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-xs', lg: 'h-12 w-12 text-sm' };
-  if (src) {
+  const isCartoonAvatar = typeof src === 'string' && src.includes('api.dicebear.com') && src.includes('/avataaars/');
+  if (src && !isCartoonAvatar) {
     return <img src={src} alt={name || 'User avatar'} className={`${sizes[size]} shrink-0 rounded-full object-cover ring-2 ring-white ${className}`} />;
   }
   return (
     <span
-      className={`inline-grid shrink-0 place-items-center rounded-full bg-slate-700 font-semibold text-white ${sizes[size]} ${className}`}
+      className={`inline-grid shrink-0 place-items-center rounded-full bg-slate-900 font-semibold text-white ring-2 ring-white ${sizes[size]} ${className}`}
       aria-hidden="true"
     >
       {getInitials(name)}
@@ -375,5 +376,5 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
 }
 
 export function TableShell({ children, className = '' }) {
-  return <div className={`admin-table-scroll overflow-x-auto ${className}`}>{children}</div>;
+  return <div className={`admin-table-scroll w-full min-w-0 overflow-x-auto ${className}`}>{children}</div>;
 }

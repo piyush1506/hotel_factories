@@ -289,8 +289,8 @@ export default function AdminCoupons({ coupons = [], onCreate, onUpdate, onDelet
           subtitle={`${filtered.length} of ${coupons.length} coupons`}
           icon="fa-tags"
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              <SearchField value={search} onChange={setSearch} placeholder="Search code or description" className="w-full sm:w-64" />
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+              <SearchField value={search} onChange={setSearch} placeholder="Search code or description" className="w-full min-w-0 sm:w-64" />
               <FilterSelect
                 value={sortBy}
                 onChange={setSortBy}

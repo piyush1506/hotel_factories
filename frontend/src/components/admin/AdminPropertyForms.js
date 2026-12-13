@@ -1,9 +1,140 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PRESET_IMAGES } from '../../utils/helpers';
+import { PRESET_IMAGES, getAmenityIcon } from '../../utils/helpers';
 import { Field, GhostButton, Modal, PrimaryButton, SelectInput, TextArea, TextInput } from './AdminUI';
 import CloudinaryImageUpload from '../common/CloudinaryImageUpload';
+
+export const PRESET_AMENITIES = [
+  { label: 'Free WiFi', icon: 'fa-wifi' },
+  { label: 'Air Conditioning', icon: 'fa-snowflake' },
+  { label: 'Breakfast', icon: 'fa-mug-hot' },
+  { label: 'Room Service', icon: 'fa-bell-concierge' },
+  { label: 'Swimming Pool', icon: 'fa-water-ladder' },
+  { label: 'Fine Dining', icon: 'fa-utensils' },
+  { label: 'Free Parking', icon: 'fa-square-parking' },
+  { label: 'Spa & Wellness', icon: 'fa-spa' },
+  { label: 'Fitness Gym', icon: 'fa-dumbbell' },
+  { label: 'Smart TV', icon: 'fa-tv' },
+  { label: 'Lounge & Bar', icon: 'fa-martini-glass' },
+  { label: 'Airport Shuttle', icon: 'fa-van-shuttle' },
+  { label: 'Beach Access', icon: 'fa-umbrella-beach' },
+  { label: '24/7 Reception', icon: 'fa-circle-check' },
+];
+
+export function AmenitySelector({ selected = [], onChange }) {
+  const [customInput, setCustomInput] = useState('');
+  const selectedList = Array.isArray(selected) ? selected : [];
+  const selectedLower = new Set(selectedList.map((item) => item.trim().toLowerCase()));
+
+  const toggleAmenity = (label) => {
+    const key = label.trim().toLowerCase();
+    if (selectedLower.has(key)) {
+      onChange(selectedList.filter((item) => item.trim().toLowerCase() !== key));
+    } else {
+      onChange([...selectedList, label]);
+    }
+  };
+
+  const addCustomAmenity = () => {
+    const clean = customInput.trim();
+    if (!clean) return;
+    if (!selectedLower.has(clean.toLowerCase())) {
+      onChange([...selectedList, clean]);
+    }
+    setCustomInput('');
+  };
+
+  const presetKeys = new Set(PRESET_AMENITIES.map((a) => a.label.toLowerCase()));
+  const customSelected = selectedList.filter((item) => !presetKeys.has(item.trim().toLowerCase()));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-slate-600">
+          Select Amenities ({selectedList.length} selected)
+        </span>
+        {selectedList.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            className="text-[11px] font-semibold text-slate-400 transition hover:text-rose-600"
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+        {PRESET_AMENITIES.map((item) => {
+          const isSelected = selectedLower.has(item.label.toLowerCase());
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => toggleAmenity(item.label)}
+              aria-pressed={isSelected}
+              className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition ${
+                isSelected
+                  ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <i
+                className={`fa-solid ${item.icon} w-3.5 shrink-0 text-center ${
+                  isSelected ? 'text-emerald-400' : 'text-slate-400'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {isSelected && <i className="fa-solid fa-check text-[10px] text-emerald-400" aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {customSelected.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {customSelected.map((label) => (
+            <span
+              key={label}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+            >
+              <i className={`fa-solid ${getAmenityIcon(label)} text-[11px] text-emerald-600`} aria-hidden="true" />
+              <span>{label}</span>
+              <button
+                type="button"
+                onClick={() => toggleAmenity(label)}
+                aria-label={`Remove ${label}`}
+                className="ml-0.5 text-slate-400 hover:text-rose-600"
+              >
+                <i className="fa-solid fa-xmark text-[10px]" aria-hidden="true" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-center gap-2 pt-1">
+        <TextInput
+          value={customInput}
+          onChange={(e) => setCustomInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addCustomAmenity();
+            }
+          }}
+          placeholder="Add custom amenity (e.g., Rooftop Bonfire, EV Charging)"
+          aria-label="Custom amenity name"
+        />
+        <GhostButton onClick={addCustomAmenity} disabled={!customInput.trim()} className="shrink-0">
+          Add
+        </GhostButton>
+      </div>
+    </div>
+  );
+}
 
 const emptyProperty = {
   name: '',
@@ -16,7 +147,7 @@ const emptyProperty = {
   commissionRate: '15',
   description: '',
   image: PRESET_IMAGES.palace,
-  amenities: 'Free WiFi, Air Conditioning, Room Service, Breakfast',
+  amenities: ['Free WiFi', 'Air Conditioning', 'Room Service', 'Breakfast'],
   refundType: 'NON_REFUNDABLE',
   windowHours: '24',
   roomName: 'Standard AC Room',
@@ -76,7 +207,9 @@ export function PropertyForm({ open, onClose, onSubmit, busy }) {
       commissionRate: Number(form.commissionRate),
       description: form.description.trim(),
       images: [form.image.trim() || PRESET_IMAGES.palace],
-      amenities: form.amenities.split(',').map((amenity) => amenity.trim()).filter(Boolean),
+      amenities: Array.isArray(form.amenities)
+        ? form.amenities.map((amenity) => String(amenity).trim()).filter(Boolean)
+        : String(form.amenities || '').split(',').map((amenity) => amenity.trim()).filter(Boolean),
       cancellationPolicy: {
         refundable: isRefundable,
         type: form.refundType,
@@ -181,17 +314,20 @@ export function PropertyForm({ open, onClose, onSubmit, busy }) {
           <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
             <i className="fa-solid fa-indian-rupee-sign text-blue-500" aria-hidden="true" /> Commercials & media
           </h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Starting rate / night" htmlFor="property-starting-price" hint="Lowest listed room rate">
               <TextInput id="property-starting-price" type="number" min="1" value={form.startingPrice} onChange={update('startingPrice')} required />
             </Field>
             <Field label="Platform commission %" htmlFor="property-commission" hint="0 to 40%">
               <TextInput id="property-commission" type="number" min="0" max="40" step="0.5" value={form.commissionRate} onChange={update('commissionRate')} />
             </Field>
-            <Field label="Amenities" htmlFor="property-amenities" className="sm:col-span-1" hint="Comma-separated">
-              <TextInput id="property-amenities" value={form.amenities} onChange={update('amenities')} placeholder="WiFi, Pool, Breakfast" />
-            </Field>
-            <div className="sm:col-span-3 pt-2">
+            <div className="sm:col-span-2">
+              <AmenitySelector
+                selected={form.amenities}
+                onChange={(nextAmenities) => setForm((current) => ({ ...current, amenities: nextAmenities }))}
+              />
+            </div>
+            <div className="sm:col-span-2 pt-2">
               <CloudinaryImageUpload
                 label="Property Cover Photo (Cloudinary CDN)"
                 value={form.image}

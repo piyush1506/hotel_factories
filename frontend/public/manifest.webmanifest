@@ -1,0 +1,41 @@
+{
+  "name": "Hotel Factories — Partner & Admin Suite",
+  "short_name": "Hotel Factories",
+  "description": "Manage properties, reservations, QR guest check-ins, room inventory, and payouts for Hotel Factories.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hotelier Portal",
+      "short_name": "Hotelier",
+      "description": "Open Property, Front-Desk & Payouts Console",
+      "url": "/hotelier",
+      "icons": [{ "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" }]
+    },
+    {
+      "name": "Admin Control Center",
+      "short_name": "Admin",
+      "description": "Open Platform Administration Console",
+      "url": "/admin",
+      "icons": [{ "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" }]
+    }
+  ]
+}

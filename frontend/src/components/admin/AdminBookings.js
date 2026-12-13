@@ -207,8 +207,8 @@ export default function AdminBookings({ bookings = [], hotels = [], onCheckIn, o
           subtitle={`${bookings.length} total reservations`}
           icon="fa-calendar-days"
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              <SearchField value={search} onChange={setSearch} placeholder="Search code, guest or hotel" className="w-full sm:w-64" />
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+              <SearchField value={search} onChange={setSearch} placeholder="Search code, guest or hotel" className="w-full min-w-0 sm:w-64" />
               <FilterSelect
                 value={hotelFilter}
                 onChange={setHotelFilter}

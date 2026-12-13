@@ -249,8 +249,8 @@ export default function AdminReviews({ reviews = [], onReply, onNavigate, focusR
           subtitle={`${filtered.length} of ${reviews.length} reviews`}
           icon="fa-comment-dots"
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              <SearchField value={search} onChange={setSearch} placeholder="Search guest, property or text" className="w-full sm:w-64" />
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+              <SearchField value={search} onChange={setSearch} placeholder="Search guest, property or text" className="w-full min-w-0 sm:w-64" />
               <FilterSelect
                 value={ratingFilter}
                 onChange={setRatingFilter}

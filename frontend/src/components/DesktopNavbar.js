@@ -207,12 +207,12 @@ export default function DesktopNavbar() {
                       <button
                         className="w-full px-4 py-2 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-black flex items-center gap-2.5 transition-colors cursor-pointer"
                         onClick={() => {
-                          switchNav('admin');
+                          switchNav(user.role === 'admin' ? 'admin' : 'hotelier');
                           setIsUserMenuOpen(false);
                         }}
                       >
                         <i className="fa-solid fa-crown text-amber-500 w-4 text-center" />
-                        Partner / Admin Portal
+                        {user.role === 'admin' ? 'Admin Control Center' : 'Hotelier Partner Portal'}
                       </button>
                     )}
                   </div>

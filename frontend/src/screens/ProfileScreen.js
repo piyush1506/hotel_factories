@@ -91,8 +91,6 @@ export default function ProfileScreen() {
   };
 
   const upcomingBookings = bookings?.filter(b => b.status === 'confirmed' || b.status === 'paid') || [];
-  const memberId = user ? `HF-${(user._id || user.id || '892401').toString().slice(-6).toUpperCase()}` : 'HF-GUEST';
-  const pointsBalance = bookings?.length ? bookings.length * 510 : 510;
 
   return (
     <div className="hf-page-wrapper container max-w-[1200px] mx-auto px-4 sm:px-8 py-6 pb-28 md:pb-16 text-slate-800">
@@ -114,10 +112,10 @@ export default function ProfileScreen() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-            <span>Member Account</span>
+            <span>My Profile</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Manage your personal guest profile, loyalty tier, stay preferences, and reservations.
+            Manage your personal profile, stay preferences, and reservations.
           </p>
         </div>
 
@@ -126,11 +124,11 @@ export default function ProfileScreen() {
             {(user.role === 'admin' || user.role === 'hotel_owner') && (
               <button
                 type="button"
-                onClick={() => switchNav('admin')}
+                onClick={() => switchNav(user.role === 'admin' ? 'admin' : 'hotelier')}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
                 <i className="fa-solid fa-crown" />
-                <span>Partner Console</span>
+                <span>{user.role === 'admin' ? 'Admin Console' : 'Hotelier Portal'}</span>
               </button>
             )}
             <button
@@ -146,37 +144,37 @@ export default function ProfileScreen() {
       </div>
 
       {!user ? (
-        /* GUEST MODE: SIGN IN / JOIN CLUB */
+        /* GUEST MODE: SIGN IN */
         <div className="max-w-2xl mx-auto my-8 space-y-6">
           <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-black text-white p-6 sm:p-8 rounded-md border border-slate-800 shadow-xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
             
             <div className="relative z-10 flex flex-col items-center text-center max-w-lg mx-auto">
-              <div className="w-14 h-14 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 text-2xl flex items-center justify-center mb-4">
-                <i className="fa-solid fa-crown" />
+              <div className="w-14 h-14 rounded-md bg-white/10 border border-white/20 text-white text-2xl flex items-center justify-center mb-4">
+                <i className="fa-regular fa-user" />
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                 Welcome to Hotel Factories
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                Unlock exclusive member rates up to 15% off, earn loyalty reward points on every stay, and personalize your room preferences.
+                Sign in to manage your reservations, save favorite properties, and personalize your room preferences.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full my-6 text-left">
                 <div className="p-3 rounded-md bg-white/5 border border-white/10">
-                  <i className="fa-solid fa-tag text-amber-400 text-sm mb-1.5 block" />
-                  <strong className="block text-xs text-white">Member Rates</strong>
-                  <span className="text-[11px] text-slate-400">Guaranteed lowest pricing</span>
+                  <i className="fa-solid fa-bolt text-amber-400 text-sm mb-1.5 block" />
+                  <strong className="block text-xs text-white">Instant Booking</strong>
+                  <span className="text-[11px] text-slate-400">Guaranteed room confirmation</span>
                 </div>
                 <div className="p-3 rounded-md bg-white/5 border border-white/10">
-                  <i className="fa-solid fa-coins text-amber-400 text-sm mb-1.5 block" />
-                  <strong className="block text-xs text-white">510 Welcome Pts</strong>
-                  <span className="text-[11px] text-slate-400">Redeem on next booking</span>
+                  <i className="fa-solid fa-shield-halved text-emerald-400 text-sm mb-1.5 block" />
+                  <strong className="block text-xs text-white">Verified Stays</strong>
+                  <span className="text-[11px] text-slate-400">Curated quality hotels</span>
                 </div>
                 <div className="p-3 rounded-md bg-white/5 border border-white/10">
-                  <i className="fa-solid fa-bell-concierge text-amber-400 text-sm mb-1.5 block" />
-                  <strong className="block text-xs text-white">VIP Concierge</strong>
-                  <span className="text-[11px] text-slate-400">Priority check-in &amp; support</span>
+                  <i className="fa-solid fa-headset text-sky-400 text-sm mb-1.5 block" />
+                  <strong className="block text-xs text-white">24/7 Support</strong>
+                  <span className="text-[11px] text-slate-400">Dedicated guest care</span>
                 </div>
               </div>
 
@@ -191,7 +189,7 @@ export default function ProfileScreen() {
                 <button
                   type="button"
                   onClick={() => openAuthModal('register')}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-md bg-amber-500 text-white text-xs font-black uppercase tracking-wider hover:bg-amber-600 transition-all cursor-pointer shadow-md"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-md bg-slate-800 text-white text-xs font-black uppercase tracking-wider hover:bg-slate-700 transition-all cursor-pointer shadow-md border border-slate-700"
                 >
                   Create Account
                 </button>
@@ -200,78 +198,31 @@ export default function ProfileScreen() {
           </div>
         </div>
       ) : (
-        /* LOGGED IN MEMBER PROFILE */
+        /* LOGGED IN USER PROFILE */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
-          {/* LEFT COLUMN: Loyalty Card & Personal Details (4 cols) */}
+          {/* LEFT COLUMN: Profile Info & Personal Details (5 cols) */}
           <div className="lg:col-span-5 space-y-5">
             
-            {/* 1. Premier Member Card (Marriott Bonvoy / Hilton Honors Aesthetic) */}
-            <div className="relative rounded-md bg-gradient-to-br from-slate-950 via-zinc-900 to-black text-white p-5 border border-zinc-800 shadow-lg overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-              
-              <div className="flex items-start justify-between relative z-10 mb-4">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 block mb-0.5">
-                    HOTEL FACTORIES
-                  </span>
-                  <span className="text-sm font-extrabold text-white flex items-center gap-1.5">
-                    <i className="fa-solid fa-gem text-amber-400 text-xs" />
-                    <span>Gold Elite Member</span>
-                  </span>
-                </div>
-                <div className="w-9 h-9 rounded-md bg-white/10 border border-white/20 flex items-center justify-center text-amber-400 text-sm">
-                  <i className="fa-solid fa-crown" />
-                </div>
-              </div>
-
-              {/* User Avatar & Name */}
-              <div className="flex items-center gap-3.5 relative z-10 my-4">
-                <div className="w-12 h-12 rounded-md bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-lg flex items-center justify-center shadow-md shrink-0">
-                  {user.name ? user.name.charAt(0).toUpperCase() : 'G'}
+            {/* 1. Clean User Overview Card */}
+            <div className="bg-white rounded-md border border-slate-200/90 p-5 shadow-2xs">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-full bg-slate-900 text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow-xs">
+                  {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <strong className="block text-sm font-extrabold text-white truncate">
-                    {user.name || 'Valued Guest'}
-                  </strong>
-                  <span className="block text-[11px] text-zinc-400 truncate">
-                    {user.email}
-                  </span>
-                </div>
-              </div>
-
-              {/* Card Meta & Points Balance */}
-              <div className="pt-3 border-t border-zinc-800/80 grid grid-cols-2 gap-3 relative z-10">
-                <div>
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
-                    Member ID
-                  </span>
-                  <span className="text-xs font-mono font-bold text-zinc-200">
-                    {memberId}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">
-                    Reward Points
-                  </span>
-                  <span className="text-xs font-bold text-white flex items-center gap-1">
-                    <i className="fa-solid fa-coins text-amber-400 text-[10px]" />
-                    <span>{pointsBalance.toLocaleString()} Pts</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Progress to next tier */}
-              <div className="mt-3.5 pt-3 border-t border-zinc-800/80">
-                <div className="flex items-center justify-between text-[10px] text-zinc-400 mb-1">
-                  <span>Platinum Elite Tier</span>
-                  <span className="text-amber-400 font-bold">{bookings?.length || 1} / 5 Stays</span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full"
-                    style={{ width: `${Math.min(100, Math.max(20, (bookings?.length || 1) * 20))}%` }}
-                  />
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-base font-bold text-slate-900 truncate">
+                      {user.name || 'Guest User'}
+                    </h2>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
+                      <i className="fa-solid fa-circle-check text-[9px]" /> Verified
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+                  {user.phone && (
+                    <p className="text-xs text-slate-400 truncate mt-0.5">{user.phone}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -394,9 +345,9 @@ export default function ProfileScreen() {
 
               {/* Account Role / Status */}
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-medium">Account Tier</span>
+                <span className="text-slate-500 font-medium">Account Role</span>
                 <span className="font-bold text-slate-900 uppercase text-[11px] px-2 py-0.5 rounded bg-zinc-100">
-                  {user.role || 'Guest'}
+                  {user.role || 'Customer'}
                 </span>
               </div>
             </div>
